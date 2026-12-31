@@ -1,48 +1,43 @@
-"""한국·미국 주식 논문을 모아 새 논문과 주제 추세를 data/ 에 저장한다. 매일 GitHub Actions가 실행."""
-import calendar, datetime as dt, hashlib, html, json, os, pathlib, re, sys, time
+"""금융 논문의 원문 정보를 모아 docs/ 에 저장한다. 매일 GitHub Actions가 실행.
+
+docs/idx-연도.json  논문 목록   docs/abs/연-월.json  원문 초록   docs/meta.json  수집 상태
+초록은 arXiv(메타데이터 CC0)와 크리에이티브 커먼즈로 공개된 논문만 싣고, 나머지는 원문 링크만 둔다.
+"""
+import calendar, collections, datetime as dt, hashlib, html, json, os, pathlib, re, sys, time
 import xml.etree.ElementTree as ET
-from collections import Counter
 import requests
 
-START = 2024                      # 추세 비교의 기준 연도
-ARXIV = "https://export.arxiv.org/api/query"
-OPENALEX = "https://api.openalex.org/works"
-DATA = pathlib.Path(__file__).parent / "data"
-WAIT, RETRY = {"arxiv": 3.5, "openalex": 0.15}, 10
+START = 2024
+ARXIV, OPENALEX = "https://export.arxiv.org/api/query", "https://api.openalex.org/works"
+DOCS = pathlib.Path(__file__).parent / "docs"
+WAIT, RETRY = {"arxiv": 3.5, "openalex": 0.12}, 10
+FIELDS = "id t d v c u p n k a w l".split()   # 아이디 제목 날짜 출처 분야 링크 PDF 인용 한국 저자 추가일 초록라이선스
 
 QFIN = " OR ".join("cat:q-fin." + c for c in "CP GN MF PM PR RM ST TR".split())
-JOURNALS = "0022-1082|0304-405X|0893-9454|0022-1090|1572-3097|1469-7688|0095-4918|1386-4181|0378-4266|0927-5398|0960-1627|0949-2984|0270-7314|1074-1240|0015-198X|1479-8409|2640-3943|1460-1559|1350-486X|1945-497X"
-KOREAN = "1229-0351|2713-6531|1229-988X|2713-6647"          # 재무연구, 선물연구
+FIN = "primary_topic.subfield.id:2003,"
+# 재무·계량 저널 / 기업재무·회계 저널
+J1 = "0022-1082|0304-405X|0893-9454|0022-1090|1572-3097|1469-7688|0095-4918|1386-4181|0378-4266|0927-5398|0960-1627|0949-2984|0270-7314|1074-1240|0015-198X|1479-8409|2640-3943|1460-1559|1350-486X|1945-497X"
+J2 = "0929-1199|0165-4101|0021-8456|0001-4826|2046-9128|1042-9573|0046-3892|0927-538X|2045-9920|2164-5744|1380-6653|1572-3089|0165-1889|1354-7798"
+KR = "1229-0351|2713-6531|1229-988X|2713-6647|2005-8187"
+QUERIES = [("", "primary_location.source.issn:" + J1), ("", "primary_location.source.issn:" + J2), ("", FIN + "primary_location.source.issn:0025-1909"),
+           ("kr", "primary_location.source.issn:" + KR), ("kr", FIN + "institutions.country_code:KR"),
+           ("", FIN + "primary_location.source.id:S2809516038"), ("ssrn", FIN + "primary_location.source.issn:1556-5068")]
+SSRN_DAYS = 240                                # SSRN은 양이 많아 최근 것만. 연도만 등록된 것(1월 1일)은 제목이 L·Q·D·F에 맞을 때만
 
 rx = lambda s: re.compile(s, re.I)
-EQUITY = rx(r"\b(stocks?|equit(y|ies)|s&p 500|nasdaq|crsp|nyse|shareholder|earnings|kospi|kosdaq|a-shares?|analysts?)\b|주식|주가|코스피|코스닥")
-ALPHA = rx(r"anomal|cross-section|predict\w* (stock |equity |future |next|the cross|return)|return predict|long[- ]short|sharpe|alpha\b|abnormal return|momentum|reversal|mispric|drift|factor (model|invest|premi|return)|trading (strateg|signal|rule)|excess return|outperform|risk premi|초과수익|모멘텀|이상현상")
-CRYPTO = rx(r"\b(bitcoin|crypto|ethereum|defi|polymarket|stablecoin|perpetual)")
-COST = rx(r"transaction cost|trading cost|after cost|net of|bps|basis points|거래비용")
-OOS = rx(r"out[- ]of[- ]sample|walk[- ]forward|holdout|pre-?regist|표본\s?외")
-TOPICS = {k: rx(v) for k, v in {
- "LLM·생성형 AI": r"large language model|\bllms?\b|chatgpt|\bgpt-?\d|generative ai|foundation model|거대\s?언어|생성형",
- "AI 에이전트": r"multi-?agent|agentic|(ai|llm|autonomous|language model) agents?",
- "딥러닝": r"deep learning|neural network|transformer|\blstm\b|graph neural|diffusion model|딥러닝|신경망",
- "머신러닝 일반": r"machine learning|random forest|xgboost|gradient boost|lightgbm|머신러닝|기계\s?학습",
- "강화학습": r"reinforcement learning|q-learning|강화\s?학습",
- "텍스트·감성분석": r"sentiment|textual analysis|natural language|\bnlp\b|감성|텍스트\s?(분석|마이닝)",
- "팩터·이상현상": r"factor (model|invest|premi|zoo)|anomal(y|ies)|cross-section|팩터|이상\s?현상|횡단면",
- "모멘텀·추세추종": r"momentum|trend[- ]following|모멘텀|추세\s?추종",
- "평균회귀·페어": r"mean[- ]rever|pairs? trading|statistical arbitrage|평균\s?회귀",
- "국면 전환": r"regime|markov[- ]switching|hidden markov|국면|마코프",
- "변동성 모형": r"volatility (forecast|model|predict)|realized volatility|\bgarch\b|stochastic volatility|rough volatility|변동성\s?(예측|모형)",
- "옵션·파생 가격": r"option pric|implied volatility|derivatives? pric|volatility surface|옵션\s?가격|내재\s?변동성",
- "포트폴리오 최적화": r"portfolio (optimi[sz]|selection|allocation|construction)|mean-variance|risk parity|포트폴리오\s?(최적|선택|구성)",
- "ETF": r"\betfs?\b|exchange[- ]traded fund|leveraged fund|상장지수",
- "미시구조·체결": r"microstructure|limit order|order (book|flow)|market mak|optimal execution|market impact|price impact|high-frequency trad|호가|고빈도",
- "꼬리위험": r"value[- ]at[- ]risk|expected shortfall|tail risk|systemic risk|꼬리\s?위험",
- "백테스트 검증": r"backtest|data[- ]snooping|multiple testing|p-hacking|deflated sharpe|look-?ahead bias|백테스트|과최적화",
- "공매도·개인투자자": r"short[- ]sell|retail (investor|trad)|investor attention|공매도|개인\s?투자자",
-}.items()}
+CATS = {
+ "L": rx(r"liquidity|illiquid|market[- ]mak|bid[- ]ask|limit order|order (book|flow)|price impact|market impact|optimal execution|authorized participant|dealer|microstructure|trading cost|transaction cost|automated market|유동성|호가|시장\s?조성|스프레드|미시\s?구조"),
+ "C": rx(r"earnings|dividend|buyback|repurchas|payout|merger|acquisition|takeover|\bipos?\b|initial public|governance|board|\bceos?\b|executive|insider|activis|valuation|analyst|corporate|firms?\b|capital structure|disclosure|innovation|shareholder|spin-?off|private equity|venture|기업|배당|자사주|공시|지배구조|경영|주주|상장"),
+ "Q": rx(r"anomal|cross-section|return predict|predict\w* (stock |equity )?return|long[- ]short|sharpe|\balpha\b|abnormal return|momentum|reversal|mispric|factor (model|invest|premi|return|zoo|timing)|asset pric|trading (strateg|signal|rule)|risk premi|portfolio|backtest|stock return|초과수익|모멘텀|이상\s?현상|팩터|포트폴리오"),
+ "D": rx(r"\betfs?\b|exchange[- ]traded|options?\b|futures|derivativ|volatility|hedg|index (inclusion|rebalanc|fund|addition)|passive|leveraged|swaps?\b|\bvix\b|autocall|structured product|옵션|선물|파생|변동성|헤지|상장지수"),
+ "F": rx(r"retail|institutional (investor|owner|trad)|short[- ]sell|short interest|foreign (investor|owner)|fund flow|mutual fund|hedge fund|sentiment|attention|herding|individual investor|household|crowding|disposition effect|behavio|개인\s?투자자|외국인|기관\s?투자자|공매도|투자\s?심리"),
+ "A": rx(r"machine learning|deep learning|neural|\bllms?\b|language model|artificial intelligence|\bai\b|transformer|reinforcement learning|textual|natural language|alternative data|big data|머신러닝|딥러닝|인공지능|텍스트"),
+ "M": rx(r"monetary|interest rate|\bbonds?\b|yield curve|term structure|treasur|exchange rate|currenc|inflation|credit (risk|spread|market)|central bank|macroeconom|banks?\b|금리|환율|채권|통화\s?정책|은행|인플레이션"),
+ "X": rx(r"crypto(?!graph)|bitcoin|ethereum|\bdefi\b|decentrali[sz]ed|stablecoin|token|blockchain|가상자산|암호화폐|비트코인|스테이블"),
+}
 
 S = requests.Session()
-S.headers["User-Agent"] = "quant-papers/1.0 (+https://github.com/yuummy096/quant-papers)"
+S.headers["User-Agent"] = "quant-papers/2.0 (+https://github.com/yuummy096/quant-papers)"
 _last = {}
 
 
@@ -64,8 +59,18 @@ def get(src, url, params, headers=None):
     raise RuntimeError(f"{src}: {err}")
 
 
-clean = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(s or ""))).strip()
-key = lambda t: hashlib.sha1(re.sub(r"[\W_]+", "", t.lower()).encode()).hexdigest()[:12]
+clean = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(s or "")))).strip()
+key = lambda t: re.sub(r"[\W_]+", "", t.lower())
+http = lambda u: u if (u or "").startswith("https://") else ("https://" + u[7:] if (u or "").startswith("http://") else "")
+
+
+def cats(title, abstract):
+    """제목에 나오거나 초록에 두 번 이상 나오면 그 분야로 본다."""
+    return "".join(c for c, r in CATS.items() if r.search(title) or len(list(r.finditer(abstract))) >= 2)
+
+
+def names(a):
+    return ", ".join(a[:3]) + (f" 외 {len(a) - 3}명" if len(a) > 3 else "")
 
 
 def arxiv(today):
@@ -90,101 +95,114 @@ def arxiv(today):
                 total = n
                 for e in es:
                     i = re.sub(r"v\d+$", "", e.findtext("a:id", "", ns).split("/abs/")[-1])
-                    yield dict(id=i, title=clean(e.findtext("a:title", "", ns)), date=e.findtext("a:published", "", ns)[:10], venue="arXiv",
-                               url="https://arxiv.org/abs/" + i, oa=True, kr=False, abstract=clean(e.findtext("a:summary", "", ns)))
+                    t, ab = clean(e.findtext("a:title", "", ns)), clean(e.findtext("a:summary", "", ns))
+                    yield dict(id=i, t=t, d=e.findtext("a:published", "", ns)[:10], v="arXiv", c=cats(t, ab), u="https://arxiv.org/abs/" + i,
+                               p="https://arxiv.org/pdf/" + i, n=0, k=0, a=names([clean(x.text) for x in e.findall("a:author/a:name", ns)]), l="arXiv", ab=ab)
                 start += len(es)
 
 
 def openalex(today):
     head = {"Authorization": "Bearer " + os.environ["OPENALEX_API_KEY"]}
-    base = f"type:article|preprint,publication_date_precision:day|month,from_publication_date:{START}-01-01,to_publication_date:{today},"
-    for f in ("primary_location.source.issn:" + JOURNALS, "primary_location.source.issn:" + KOREAN,
-              "primary_topic.subfield.id:2003,institutions.country_code:KR"):
+    for kind, f in QUERIES:
+        since = dt.date((today - dt.timedelta(days=SSRN_DAYS)).year, 1, 1) if kind == "ssrn" else dt.date(START, 1, 1)
+        precision = "" if kind == "ssrn" else "publication_date_precision:day|month,"
+        flt = f"type:article|preprint|report|review,{precision}from_publication_date:{since},to_publication_date:{today}," + f
         cur = "*"
         while cur:
-            j = get("openalex", OPENALEX, {"filter": base + f, "per_page": 100, "cursor": cur,
-                    "select": "id,doi,title,abstract_inverted_index,publication_date,language,primary_location,open_access,cited_by_count,authorships"}, head).json()
+            j = get("openalex", OPENALEX, {"filter": flt, "per_page": 100, "cursor": cur,
+                    "select": "id,doi,title,abstract_inverted_index,publication_date,primary_location,best_oa_location,cited_by_count,authorships"}, head).json()
             for w in j["results"]:
-                src = (w.get("primary_location") or {}).get("source") or {}
-                if not w.get("title"):
+                t = clean(w.get("title"))
+                if len(t) < 12 or re.match(r"(correction|erratum|corrigendum|retract|editorial|issue information|front matter|index to|call for papers|announcement)", t, re.I):
                     continue
-                ix = w.get("abstract_inverted_index") or {}
-                yield dict(id=w["id"].rsplit("/", 1)[-1], title=clean(w["title"]), date=w["publication_date"], venue=src.get("display_name") or "",
-                           url=w.get("doi") or w["id"], oa=bool((w.get("open_access") or {}).get("is_oa")),
-                           kr="country_code:KR" in f or f.endswith(KOREAN), ix=ix,
-                           abstract=clean(" ".join(t for _, t in sorted((p, t) for t, ps in ix.items() for p in ps))))
+                ab = clean(" ".join(x for _, x in sorted((p, x) for x, ps in (w.get("abstract_inverted_index") or {}).items() for p in ps)))
+                c = cats(t, ab)
+                if not c or (kind == "ssrn" and w["publication_date"].endswith("-01-01") and not set("LQDF") & set(cats(t, ""))):
+                    continue
+                pl, oa = w.get("primary_location") or {}, w.get("best_oa_location") or {}
+                lic = oa.get("license") or pl.get("license") or ""
+                show = ab if len(ab) > 80 and re.match(r"cc-|cc0|public-domain", lic) else ""
+                v = (pl.get("source") or {}).get("display_name") or ""
+                v = {"SSRN Electronic Journal": "SSRN", "National Bureau of Economic Research": "NBER", "arXiv (Cornell University)": "arXiv"}.get(v, v)
+                yield dict(id=w["id"].rsplit("/", 1)[-1], t=t, d=w["publication_date"], v=v, c=c, u=http(w.get("doi")) or w["id"], p=http(oa.get("pdf_url")),
+                           n=w.get("cited_by_count") or 0, k=int(kind == "kr"), a=names([clean((a.get("author") or {}).get("display_name")) for a in w.get("authorships") or []]),
+                           l=lic if show else "", ab=show)
             cur = j["meta"].get("next_cursor") if j["results"] else None
+
+
+def merge(a, b):
+    """같은 제목의 논문을 합친다. 저널 정보는 저널 쪽, 초록과 PDF는 있는 쪽을 쓴다."""
+    pre = ("arXiv", "SSRN", "NBER")
+    main, other = (b, a) if a["v"] in pre and b["v"] not in pre else (a, b)
+    out = dict(main, k=a["k"] | b["k"], n=max(a["n"], b["n"]), c="".join(x for x in CATS if x in a["c"] + b["c"]))
+    for f in ("p", "ab", "a"):
+        if not out[f]:
+            out[f] = other[f]
+            if f == "ab":
+                out["l"] = other["l"]
+    return out
 
 
 def main(today=None):
     today = today or dt.date.today()
-    DATA.mkdir(exist_ok=True)
-    papers, status = {}, {}
+    (DOCS / "abs").mkdir(parents=True, exist_ok=True)
+    old, status, got = {}, {}, {}
+    for f in DOCS.glob("idx-*.json"):
+        for r in json.loads(f.read_text(encoding="utf-8")):
+            r = dict(zip(FIELDS, r)); old[key(r["t"])] = r
+    absx = {}
+    for f in (DOCS / "abs").glob("*.json"):
+        absx.update(json.loads(f.read_text(encoding="utf-8")))
+
     for name, fn in (("arxiv", arxiv), ("openalex", openalex)):
-        got = {}
+        part = []
         try:
             for p in fn(today):
-                k = key(p["title"])
-                if k in got:
-                    got[k]["kr"] = got[k]["kr"] or p["kr"]
-                else:
-                    got[k] = p
-            status[name] = f"정상 ({len(got):,}편)"
+                part.append(p)
+            status[name] = f"정상 ({len(part):,}편)"
         except KeyError as e:
             status[name] = f"실패: {e} 없음"
-        except Exception as e:                          # 한 소스가 막혀도 나머지는 저장
+        except Exception as e:                          # 막혀도 받은 데까지는 쓰고, 나머지는 어제 것을 유지
             status[name] = f"실패: {e}"
-        for k, p in got.items():
-            if k in papers:
-                papers[k]["kr"] = papers[k]["kr"] or p["kr"]
-            else:
-                papers[k] = p
+        for p in part:
+            if p["c"]:
+                k = key(p["t"])
+                got[k] = merge(got[k], p) if k in got else p
     print(json.dumps(status, ensure_ascii=False))
-    if not papers:
+    if not got:
         sys.exit("모든 소스 수집 실패")
 
-    eq = {k: p for k, p in papers.items() if p["abstract"] and EQUITY.search(p["title"] + " " + p["abstract"]) and not CRYPTO.search(p["title"])}
-    for p in eq.values():
-        p["topics"] = [t for t, r in TOPICS.items() if r.search(p["title"] + " " + p["abstract"])]
+    rows, new, weekly = {}, 0, today.weekday() == 6
+    for k, p in got.items():
+        o = old.get(k)
+        late = p["d"] < str(today - dt.timedelta(days=90)) and not (p["v"] == "SSRN" and p["d"].endswith("-01-01"))    # 오래된 논문이 뒤늦게 잡힌 것은 새 논문으로 치지 않는다
+        p["w"] = o["w"] if o else (str(today) if old and not late else "")
+        new += bool(p["w"]) and not o
+        if o and not weekly:
+            p["n"] = o["n"]                             # 인용수는 일요일에만 갱신해 매일의 변경량을 줄인다
+        if o and not p["ab"] and o["l"]:
+            p["ab"], p["l"] = absx.get(o["id"], ""), o["l"]
+        rows[k] = p
+    for k, o in old.items():
+        if k not in rows:
+            rows[k] = dict(o, ab=absx.get(o["id"], ""))
+    P = sorted(rows.values(), key=lambda p: (p["d"], p["id"]), reverse=True)
 
-    # 새 논문: 전에 본 적 없고 최근 120일 안에 나온 알파 관련 주식 논문
-    f = DATA / "seen.txt"
-    seen = set(f.read_text().split()) if f.exists() else set()
-    since = str(today - dt.timedelta(days=120 if seen else 14))
-    # 최근 14일 동안 찾은 것은 남겨 둔다. 읽는 쪽이 하루 쉬어도 빠지지 않는다
-    old = DATA / "latest.json"
-    prev = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {"date": "", "papers": []}
-    keep = [{**p, "found": p.get("found", prev["date"])} for p in prev["papers"]]
-    keep = [p for p in keep if p["found"] >= str(today - dt.timedelta(days=14))]
-    new = []
-    for k, p in eq.items():
-        text = p["title"] + " " + p["abstract"]
-        if k in seen or p["date"] < since or not ALPHA.search(text):
-            continue
-        out = {a: p[a] for a in ("id", "title", "date", "venue", "url", "oa", "kr", "topics")}
-        out.update(found=str(today), cost=bool(COST.search(text)), oos=bool(OOS.search(text)))
-        # 저널 초록은 OpenAlex가 배포하는 색인 형태 그대로 둔다
-        out.update({"abstract_index": p["ix"]} if "ix" in p else {"abstract": p["abstract"]})
-        new.append(out)
-    new.sort(key=lambda p: (p["cost"] + p["oos"], p["date"]), reverse=True)
-
-    # 주제 추세: 기준 연도와 최근 12개월 비교. 두 소스가 모두 정상일 때만 갱신
-    if all(s.startswith("정상") for s in status.values()):
-        cut = str(today - dt.timedelta(days=365))
-        A = [p for p in eq.values() if p["date"].startswith(str(START))]
-        B = [p for p in eq.values() if cut < p["date"] <= str(today)]
-        ca, cb = Counter(t for p in A for t in p["topics"]), Counter(t for p in B for t in p["topics"])
-        rows = [dict(topic=t, base=round(ca[t] / len(A) * 100, 1), now=round(cb[t] / len(B) * 100, 1), n=cb[t]) for t in TOPICS if ca[t] + cb[t] >= 20] if A and B else []
-        rows.sort(key=lambda r: r["base"] - r["now"])
-        al = [p for p in B if ALPHA.search(p["title"] + " " + p["abstract"])]
-        trend = dict(date=str(today), base_year=START, base_n=len(A), now_n=len(B), alpha_n=len(al),
-                     alpha_cost=sum(bool(COST.search(p["title"] + " " + p["abstract"])) for p in al), topics=rows)
-        (DATA / "trend.json").write_text(json.dumps(trend, ensure_ascii=False, indent=1), encoding="utf-8")
-
-    body = dict(date=str(today), status=status, count=len(new), papers=new + keep)
-    old.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
-    f.write_text("\n".join(sorted(seen | set(eq))) + "\n")
-    print(f"주식 논문 {len(eq):,}편, 새 논문 {len(new)}편")
+    dump = lambda f, x, o="[]": f.write_text(o[0] + "\n" + ",\n".join(x) + "\n" + o[1] + "\n", encoding="utf-8")
+    J = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    years, months = collections.defaultdict(list), collections.defaultdict(list)
+    for p in P:
+        years[p["d"][:4]].append(J([p[f] for f in FIELDS]))
+        if p["ab"]:
+            months[p["d"][:7]].append(J(p["id"]) + ":" + J(p["ab"]))
+    for y, x in years.items():
+        dump(DOCS / f"idx-{y}.json", x)
+    for m, x in months.items():
+        dump(DOCS / "abs" / f"{m}.json", x, "{}")
+    meta = dict(date=str(today), status=status, total=len(P), new=new, years={y: len(years[y]) for y in sorted(years, reverse=True)})
+    (DOCS / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"전체 {len(P):,}편, 새 논문 {new}편, 초록 공개 {sum(bool(p['ab']) for p in P):,}편")
+    print(collections.Counter(c for p in P for c in p["c"]).most_common(), collections.Counter(p["v"] for p in P).most_common(25))
 
 
 if __name__ == "__main__":
