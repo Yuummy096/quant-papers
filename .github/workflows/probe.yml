@@ -1,0 +1,14 @@
+name: probe
+on: {push: {branches: [probe2]}}
+permissions: {contents: read, models: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://arxiv.org/pdf/2612.43433 https://arxiv.org/html/2612.43433 https://export.arxiv.org/pdf/2612.43433 https://arxiv.org/abs/2612.43433; do echo "== $u"; curl -sIL -A "quant-papers/2.0" "$u" | grep -iE "^HTTP|x-frame|content-security|content-type|content-length|access-control"; sleep 3; done
+          curl -sL -A "quant-papers/2.0" https://arxiv.org/html/2612.43433 | head -c 1500
+          echo; echo "== license"; sleep 3; curl -s "https://export.arxiv.org/oai2?verb=GetRecord&identifier=oai:arXiv.org:2612.43433&metadataPrefix=arXiv" | grep -o "<license>.*</license>"
+          echo "== models"; curl -s -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $T" https://models.github.ai/catalog/models | head -c 3000
+          curl -s -w "\nHTTP %{http_code}\n" -D - -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://models.github.ai/inference/chat/completions -d '{"model":"openai/gpt-4.1","messages":[{"role":"user","content":"Say ok"}]}' | head -c 2500
+        env: {T: "${{ github.token }}"}
