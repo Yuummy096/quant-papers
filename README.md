@@ -2,18 +2,13 @@
 
 홈페이지: https://yuummy096.github.io/quant-papers/
 
-한국·미국 주식 논문을 매일 모아 새로 나온 알파 관련 논문과 주제 추세를 저장합니다.
+LP·유동성, 기업·주식, 퀀트, ETF·파생 등 금융 논문의 원문 제목, 초록, PDF 링크를 매일 모아 둘러보는 페이지입니다.
 
 - **실행:** 매일 새벽(서울 시간) GitHub Actions. 직접 돌리려면 Actions → Daily papers → Run workflow
-- **소스:** arXiv q-fin, OpenAlex(주요 재무 저널, 한국 기관 저자 논문, 재무연구, 선물연구)
+- **소스:** arXiv q-fin, OpenAlex(재무·회계 저널 30여 종, 한국 기관 저자 논문, NBER, 최근 SSRN)
 - **필요한 비밀값:** `OPENALEX_API_KEY`
-
-| 파일 | 내용 |
-|---|---|
-| `data/latest.json` | 최근 14일 동안 새로 찾은 논문(`found`는 찾은 날짜)과 소스별 수집 상태 |
-| `data/trend.json` | 2024년 대비 최근 12개월 주제 비중 |
-| `data/seen.txt` | 이미 본 논문 목록(제목 해시) |
-
-`docs/`는 홈페이지입니다. `cands.json`(알파 후보), `papers.json`(논문 목록), `notes.json`(검증 노트), `meta.json`(제목·추세)을 바꾸면 화면이 바뀝니다. 방문자가 입력한 상태·메모·내 알파는 각자의 브라우저에만 저장됩니다.
+- **초록:** arXiv(메타데이터 CC0)와 크리에이티브 커먼즈로 공개된 논문만 원문 그대로 싣습니다.
+- 분야를 바꾸려면 `collect.py`의 `CATS`, 저널을 더하려면 `J1`, `J2`를 고칩니다.
+- 저장한 논문, 메모, 내 알파는 방문자의 브라우저에만 저장됩니다.
 
 Thank you to arXiv for use of its open access interoperability.

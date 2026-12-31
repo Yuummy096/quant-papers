@@ -1,164 +1,117 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>퀀트 논문 동향</title>
-<meta name="description" content="논문에서 뽑은 한국·미국 주식 알파 후보와 논문 목록. 매일 갱신.">
+<meta name="description" content="LP·유동성, 기업·주식, 퀀트, ETF·파생 분야 금융 논문의 원문 제목과 초록, PDF를 모아 둘러보는 페이지. 매일 갱신.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17211c);--band:light-dark(#edf5f1,#1f2c26);--ink:light-dark(#12241f,#e6efea);--soft:light-dark(#52665f,#a3b5ac);--line:light-dark(#cfdcd6,#34453d);--axis:light-dark(#9fb2aa,#64786f);--up:light-dark(#007f68,#45bfae);--down:light-dark(#bc2f1e,#ee8473);--dk:light-dark(#123a33,#0f2a25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17211c);--band:light-dark(#edf5f1,#1f2c26);--ink:light-dark(#12241f,#e6efea);--soft:light-dark(#52665f,#a3b5ac);--line:light-dark(#cfdcd6,#34453d);--axis:light-dark(#8fa49b,#64786f);--up:light-dark(#007f68,#45bfae);--dk:light-dark(#123a33,#0f2a25)}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;overflow-x:clip}
 .w{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}h2{font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0}h3{font-size:16px;font-weight:650;margin:0}p{margin:0;max-width:70ch}
-a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--axis)}a:hover{text-decoration-color:currentColor}.m{color:var(--soft);font-size:14px}
-section{margin-top:64px}section>.m{margin-top:6px}
-button,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:4px;min-height:44px;padding:8px 12px}button{cursor:pointer}:focus-visible{outline:2px solid light-dark(#1c5fc4,#8ab8ff);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}h1{font-size:clamp(28px,4vw,40px);line-height:1.12;font-weight:700}h2{font-size:26px;line-height:1.25;font-weight:700}h3{font-size:17px;font-weight:650;line-height:1.4}p{margin:0;max-width:72ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--axis)}.m{color:var(--soft);font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:4px;min-height:44px;padding:8px 12px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--dk);color:#eef6f2;border-color:var(--dk);font-weight:650}:focus-visible{outline:2px solid light-dark(#1c5fc4,#8ab8ff);outline-offset:3px}.lk{all:unset;cursor:pointer}.lk:hover{text-decoration:underline;text-underline-offset:3px}.lk:focus-visible{outline:2px solid light-dark(#1c5fc4,#8ab8ff);outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;padding-block:12px}.top b{margin-right:auto}.top nav{display:flex;flex-wrap:wrap;gap:0 22px}.top a{color:var(--soft);text-decoration:none;line-height:44px;font-size:15px}.top a[aria-current]{color:var(--ink);font-weight:650;box-shadow:inset 0 -2px var(--ink)}
+.hero{background:var(--dk);color:#eef6f2;padding-block:clamp(24px,3vw,36px)}.hh{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.hh button{background:transparent;color:#eef6f2;border-color:#7fa99a}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:24px 32px;margin-top:24px}#pick article{border-top:2px solid #7fd6bd;padding-top:10px}#pick .m{color:#a9c4ba}#pick h3{margin:2px 0 6px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}.chips button{border-radius:22px;padding:8px 15px}.chips button span{color:var(--soft);font-size:14px;margin-left:5px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chips button[aria-pressed=true] span{color:inherit}
+.f{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,auto);gap:10px;margin:14px 0}@media(max-width:900px){.f{grid-template-columns:1fr 1fr}.f input{grid-column:1/-1}}
+.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:20px;font-size:15px;cursor:pointer}.ck input{width:18px;height:18px;min-height:0;accent-color:var(--up)}
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:4px 20px;padding:14px 10px;border-top:1px solid var(--line)}.list li:nth-child(odd){background:var(--band)}.list time{font-weight:650;line-height:1.5}.list time span{display:block;font-weight:400}.list .lk{font-size:17px;font-weight:600;line-height:1.4}.list .m{margin-top:3px}.act{display:flex;gap:8px;align-items:start}.act a,.act button{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--axis);border-radius:4px;background:var(--bg);text-decoration:none;font-size:15px;white-space:nowrap}.on{background:var(--up)!important;border-color:var(--up)!important;color:light-dark(#fff,#0d1b16)!important}
+.memo{white-space:pre-wrap;margin-top:8px}.new{padding:0 7px;border-radius:3px;font-size:13px;font-weight:650;background:var(--dk);color:#eef6f2;margin-right:6px}
+@media(max-width:700px){#pick article:nth-child(n+4){display:none}.list li{grid-template-columns:minmax(0,1fr)}.list time span{display:inline;margin-left:6px}}
+dialog{width:min(820px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 clamp(16px,4vw,40px) 40px;overflow-wrap:anywhere}dialog::backdrop{background:#0008}
+.dt{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;gap:10px;padding:12px 0}dialog h2{margin-top:10px;font-size:clamp(23px,3vw,30px)}dialog h3{margin:30px 0 8px}.ab{font-size:18px;line-height:1.7;max-width:66ch}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--axis);border-radius:4px;text-decoration:none}.btns a.pri{border-color:var(--dk)}
+textarea{width:100%;min-height:88px;resize:vertical}#rel{list-style:none;margin:0;padding:0}#rel li{padding:10px 0;border-top:1px solid var(--line)}#rel .lk{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;max-width:860px}.two .all{grid-column:1/-1}.two label,.lb{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}.two input,.two select{width:100%}#form{background:var(--band);padding:20px;margin-top:20px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+#mlist article{border-top:1px solid var(--line);padding:18px 0}#mlist p{white-space:pre-wrap;margin-top:6px}
+.v{padding-top:40px}footer{border-top:1px solid var(--line);margin-top:56px!important;padding-block:20px 40px!important}footer p+p{margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
+<div class="w top"><b>퀀트 논문 동향</b><nav aria-label="메뉴"><a href="#browse">둘러보기</a><a href="#saved">저장한 논문 <span id="sn"></span></a><a href="#mine">내 알파</a></nav></div>
 
-<style>
-.top{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;padding-block:14px}.top b{margin-right:auto;font-weight:700}.top a{color:var(--soft);text-decoration:none;line-height:44px;font-size:15px}.top nav{display:flex;flex-wrap:wrap;gap:0 22px}.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);font-weight:650;box-shadow:inset 0 -2px var(--ink)}[data-v][hidden]{display:none}[data-v]>.w>section:first-of-type{margin-top:44px}
-.hero{background:var(--dk);color:#eef6f2;padding-block:clamp(28px,4vw,48px)}.hero .m{color:#a9c4ba}.hero p.l{margin-top:12px;font-size:17px;color:#cfe0d9}
-.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 36px;margin-top:32px}
-.three a{display:block;text-decoration:none;border-top:2px solid #7fd6bd;padding-top:14px}.three a:hover h3{text-decoration:underline}.three h3{font-size:19px;line-height:1.35;margin-top:2px}.three strong{display:block;font-size:34px;line-height:1.1;font-weight:700;margin:14px 0 2px}.three p{font-size:16px}.three .m+p{margin-top:10px}#week{margin-top:26px;padding:14px 16px;background:var(--band);max-width:none}#week:empty{display:none}.new{display:inline-block;margin-left:8px;padding:0 7px;border-radius:3px;font-size:13px;font-weight:650;background:var(--dk);color:#eef6f2}
-</style>
-<div class="w top"><b>퀀트 논문 동향</b><nav aria-label="메뉴"><a href="#cand">알파 후보</a><a href="#mine">내 알파</a><a href="#papers">논문 목록</a><a href="#notes">검증 노트</a></nav></div>
-<div data-v="cand">
-<header class="hero"><div class="w"><h1 id="ttl">먼저 검증할 주식 알파</h1>
-<p class="l" id="lead"></p>
-<div class="three" id="three"></div></div></header>
-<div class="w"><p id="week"></p></div>
+<div data-v="browse">
+<header class="hero"><div class="w"><div class="hh"><h1>오늘 훑어볼 논문</h1><button id="again">다시 뽑기</button></div><div id="pick"><p>논문을 불러오는 중입니다.</p></div></div></header>
+<main class="w"><div class="chips" id="cats" role="group" aria-label="분야"></div>
+<div class="f"><input id="q" type="search" placeholder="원문 제목, 저자, 저널 검색 (예: market maker inventory)" aria-label="검색">
+<select id="sort" aria-label="정렬"><option value="d">최신순</option><option value="n">인용 많은 순</option><option value="r">무작위</option></select>
+<select id="src" aria-label="출처"><option value="">모든 출처</option><option value="j">저널</option><option value="arXiv">arXiv</option><option value="SSRN">SSRN</option><option value="NBER">NBER</option></select>
+<select id="yr" aria-label="연도"><option value="">모든 연도</option></select>
+<select id="kr" aria-label="지역"><option value="">전 세계</option><option value="1">한국</option></select></div>
+<div><label class="ck"><input id="ab" type="checkbox">초록을 바로 볼 수 있는 것만</label><label class="ck"><input id="pd" type="checkbox">무료 PDF만</label><label class="ck"><input id="nw" type="checkbox">최근 7일 새로 들어온 것만</label></div>
+<p class="m" id="cnt" aria-live="polite"></p><ul class="list" id="list"></ul><p style="margin-top:18px"><button id="more" hidden>더 보기</button></p></main></div>
 
-<div class="w">
-<style>
-.f{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#rows h3{margin:26px 0 8px;font-size:17px}#rows h3 span{font-weight:400}
-#rows details{border-top:1px solid var(--line)}#rows details:nth-of-type(odd)>summary{background:var(--band)}
-#rows summary{display:grid;grid-template-columns:52px minmax(0,1fr) 190px 176px 78px;gap:4px 16px;padding:12px;cursor:pointer;list-style:none;align-items:center}#rows summary::-webkit-details-marker{display:none}#rows summary:hover .n{text-decoration:underline}
-.n{font-weight:650}.num{font-weight:650}.ck{font-size:13px;color:var(--soft);display:flex;gap:9px}.ck b{font-weight:650}.y{color:var(--up)}.x{color:var(--down)}
-.st{font-size:13px;font-weight:650;padding:2px 8px;border-radius:3px;text-align:center;background:light-dark(#e6ebe8,#2e3b35);color:light-dark(#3f524b,#cbd8d1)}.st[data-s="검증 중"]{background:light-dark(#e3eefb,#1d3654);color:light-dark(#1b4b8a,#b1d0f8)}.st[data-s="채택"]{background:light-dark(#ddf0e3,#1d3f2d);color:light-dark(#14532d,#a5e0bb)}.st[data-s="기각"]{background:light-dark(#f9dedc,#4b2520);color:light-dark(#8a1c13,#f4b9b1)}
-.d{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px 40px;padding:14px 12px 28px}.d dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px 14px}.d dt{color:var(--soft);font-size:15px}.d dd{margin:0}.d label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}.d select,.d textarea{width:100%}.d textarea{min-height:96px;resize:vertical;margin-top:0}.d select{margin-bottom:12px}
-@media(max-width:820px){#rows summary{grid-template-columns:minmax(0,1fr) auto}#rows .mk{order:-2;font-size:13px}#rows .st{order:-1}#rows .n0,#rows .num,#rows .ck{grid-column:1/-1}.d{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section><h2>알파 후보</h2><p class="m">항목을 누르면 근거와 검증 방법이 열립니다. 상태와 메모는 이 브라우저에만 저장됩니다. ‘?’는 초록에 언급이 없다는 뜻입니다.</p>
-<div class="f"><div class="seg" id="mk" role="group" aria-label="시장"></div><select id="fs" aria-label="상태"><option value="">모든 상태</option><option>검토 전</option><option>검증 중</option><option>채택</option><option>기각</option></select></div>
-<p class="m" id="save" aria-live="polite"></p><div id="rows"></div></section>
+<div data-v="saved" hidden><main class="w v"><h2>저장한 논문</h2><p class="m">저장한 논문과 아이디어 메모는 이 브라우저에만 저장되고 공개되지 않습니다.</p><ul class="list" id="slist" style="margin-top:20px"></ul></main></div>
 
-</div></div>
-
-<style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px;max-width:860px}.two .all{grid-column:1/-1}.two label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}.two input,.two select,.two textarea{width:100%}.two textarea{min-height:76px;resize:vertical}input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:4px;min-height:44px;padding:8px 12px}
-.pri{background:var(--dk);color:#eef6f2;border-color:var(--dk);font-weight:650}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-#form{background:var(--band);padding:20px;margin-top:20px}#form h3{margin-bottom:14px;font-size:17px}
-#mlist article{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px}#mlist h3{font-size:18px}#mlist .full{grid-column:1/-1;white-space:pre-wrap}#mlist .btns{grid-column:1/-1;margin-top:6px}#mlist .btns button{font-size:15px;min-height:44px}
-.st[data-s="사용 중"]{background:light-dark(#ddf0e3,#1d3f2d);color:light-dark(#14532d,#a5e0bb)}.st[data-s="시험 중"]{background:light-dark(#e3eefb,#1d3654);color:light-dark(#1b4b8a,#b1d0f8)}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div data-v="mine" hidden><div class="w"><section><h2>내가 쓰는 알파</h2><p class="m">직접 추가하고 고칠 수 있습니다. 내용은 이 브라우저에만 저장되고 공개되지 않습니다. 다른 기기로 옮기거나 방문 기록을 지우기 전에는 백업하세요.</p>
+<div data-v="mine" hidden><main class="w v"><h2>내 알파</h2><p class="m">직접 추가하고 고칠 수 있습니다. 이 브라우저에만 저장되고 공개되지 않습니다. 백업에는 저장한 논문과 메모도 함께 들어갑니다.</p>
 <div class="btns"><button class="pri" id="add">알파 추가</button><button id="bk">백업 저장</button><button id="rs">백업 불러오기</button><input id="rf" type="file" accept=".json,application/json" hidden></div><p class="m" id="msg" aria-live="polite" style="margin-top:8px"></p>
-<form id="form" hidden><h3 id="ft">새 알파 추가</h3><div class="two">
-<div><label for="a-n">이름 (필수)</label><input id="a-n" maxlength="80" required placeholder="QQQ 눌림목 매수"></div>
-<div><label for="a-m">시장</label><select id="a-m"><option>미국</option><option>한국</option><option>기타</option></select></div>
+<form id="form" hidden><h3 id="ft" style="margin-bottom:14px">새 알파 추가</h3><div class="two">
+<div><label for="a-n">이름 (필수)</label><input id="a-n" maxlength="80" required></div><div><label for="a-m">시장</label><select id="a-m"><option>미국</option><option>한국</option><option>기타</option></select></div>
 <div class="all"><label for="a-r">매매 규칙 (필수)</label><textarea id="a-r" maxlength="3000" required placeholder="진입 조건, 청산 조건, 손절 기준, 비중"></textarea></div>
 <div class="all"><label for="a-e">근거</label><textarea id="a-e" maxlength="3000" placeholder="논문 링크, 백테스트 기간과 비용 차감 후 성과"></textarea></div>
-<div><label for="a-s">상태</label><select id="a-s"><option>시험 중</option><option>사용 중</option><option>중단</option></select></div>
-<div><label for="a-d">시작일</label><input id="a-d" type="date"></div>
+<div><label for="a-s">상태</label><select id="a-s"><option>시험 중</option><option>사용 중</option><option>중단</option></select></div><div><label for="a-d">시작일</label><input id="a-d" type="date"></div>
 <div class="all"><label for="a-k">기록</label><textarea id="a-k" maxlength="5000" placeholder="실제 매매 결과, 고칠 점"></textarea></div></div>
-<div class="btns"><button class="pri" type="submit">저장</button><button type="button" id="cancel">취소</button></div></form>
-<div id="mlist" style="margin-top:28px"></div></section></div></div>
+<div class="btns"><button class="pri" type="submit">저장</button><button type="button" id="cancel">취소</button></div></form><div id="mlist" style="margin-top:28px"></div></main></div>
 
-<style>
-#pl{list-style:none;margin:10px 0 0;padding:0}#pl li{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:4px 28px;padding:14px 12px;border-top:1px solid var(--line)}#pl li:nth-child(odd){background:var(--band)}#pl .yr{font-weight:650;font-size:18px;line-height:1.3}#pl .yr span{display:block;font-weight:400}#pl a{font-weight:600}#pl .t{font-weight:600}#pl .m{margin-top:3px}
-#pl[data-w=o] li,#pl[data-w=k] li{grid-template-columns:84px minmax(0,1fr)}#pl[data-w=o] .ko,#pl[data-w=k] .or{display:none}.hd{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:28px;padding:0 12px;margin-top:18px;color:var(--soft);font-size:14px}
-@media(max-width:700px){#pl li,#pl[data-w] li{grid-template-columns:minmax(0,1fr)}#pl .yr span{display:inline;margin-left:8px}.hd{display:none}}
-</style>
-<div data-v="papers" hidden><div class="w"><section><h2>논문 목록</h2><p class="m">한국·미국 주식 논문입니다. 원문 제목을 누르면 논문 페이지로 갑니다. 번역은 제목과 핵심 한 줄이며 본문 전체 번역은 아닙니다. 2024~2025년은 인용이 많은 것 위주로 골랐습니다.</p>
-<div class="f"><div class="seg" id="pw" role="group" aria-label="보기"><button data-w="" aria-pressed="true">함께</button><button data-w="o" aria-pressed="false">원문</button><button data-w="k" aria-pressed="false">번역</button></div>
-<select id="py" aria-label="출판연도"><option value="">모든 연도</option><option>2026</option><option>2025</option><option>2024</option></select><select id="pm" aria-label="시장"><option value="">모든 시장</option><option>미국</option><option>한국</option><option>기타</option></select><input id="pq" type="search" placeholder="제목·저널 검색" aria-label="제목·저널 검색"></div>
-<p class="m" id="pc" aria-live="polite"></p><div class="hd"><span>출판</span><span id="h1">원문</span><span id="h2">번역</span></div><ul id="pl"></ul></section></div></div>
+<footer class="w"><p class="m" id="asof"></p><p class="m">분야는 제목과 초록의 단어로 자동 분류합니다. 초록은 arXiv와 크리에이티브 커먼즈로 공개된 논문만 원문 그대로 싣고, 나머지는 원문 페이지로 연결합니다. SSRN은 최근 8개월만 모읍니다. 데이터: arXiv, OpenAlex. Thank you to arXiv for use of its open access interoperability.</p></footer>
 
-<div data-v="notes" hidden><div class="w">
-<style>.rule{list-style:none;margin:18px 0 0;padding:0}.rule li{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 28px;padding:12px;border-top:1px solid var(--line)}.rule li:nth-child(odd){background:var(--band)}.rule b{font-weight:650}@media(max-width:700px){.rule li{grid-template-columns:minmax(0,1fr)}}</style>
-<section id="drop"><h2>시간 쓰지 않아도 될 신호</h2><p class="m">최근 논문에서 효과가 사라졌거나 비용을 못 이긴 것들입니다.</p><ul class="rule" id="n-drop"></ul></section>
-
-<section id="test"><h2>백테스트에서 먼저 막을 것</h2><p class="m" id="ns"></p><ul class="rule" id="n-test"></ul></section>
-
-<style>#bars{margin-top:20px;display:grid;gap:16px}#bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 130px;gap:14px;align-items:center}#bars i{display:block;height:11px;background:var(--axis);margin:2px 0}#bars i+i{background:var(--up)}#bars span{text-align:right}@media(max-width:600px){#bars div{grid-template-columns:minmax(0,1fr) auto}#bars u{grid-column:1/-1;order:3}}#bars u{text-decoration:none}</style>
-<section id="top5"><h2>주식 논문에서 가장 늘어난 주제 5개</h2><p class="m" id="ts"></p><div id="bars"></div></section>
-
-</div></div>
-<style>footer.w{border-top:1px solid var(--line);margin-top:64px;padding-block:22px 40px}footer p+p{margin-top:6px}</style>
-<footer class="w"><p class="m"><span id="asof"></span> 새 논문이 있으면 매일 오전에 반영합니다. 수치와 요약은 초록에서 가져왔고 본문은 확인하지 않았습니다. 순서와 검증 방법은 Claude의 판단이고, 초록에 시장이 없는 논문은 미국으로 추정했습니다.</p><p class="m">대상: arXiv, 주요 재무 저널 19종, 한국 기관 저자 논문과 재무연구·선물연구. SSRN 단독 논문과 증권사 리포트는 없습니다. 데이터: arXiv, OpenAlex. Thank you to arXiv for use of its open access interoperability. 투자 권유가 아닙니다.</p></footer>
-
+<dialog id="dlg" aria-labelledby="dh"><div class="dt"><button id="back" hidden>이전 논문</button><span></span><button id="close">닫기</button></div><p class="m" id="dm"></p><h2 id="dh"></h2><p id="da" style="margin-top:10px"></p><div class="btns" id="db"></div><h3>Abstract</h3><p class="ab" id="dx"></p><p class="m" id="dl" style="margin-top:8px"></p><h3><label for="memo">아이디어 메모</label></h3><textarea id="memo" maxlength="5000" placeholder="떠오른 생각, 검증해볼 것. 적으면 저장한 논문에 자동으로 들어갑니다."></textarea><p class="m" id="ms" aria-live="polite"></p><h3>비슷한 논문</h3><ul id="rel"></ul></dialog>
 
 <script>{
-const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// c: 비용 반영, r: 최근 구간, b: 대형주 (y 확인, x 불리, ? 초록에 없음)
-let C=[],PP=[],N=[],M={};
-const G=['먼저 검증','관찰','보류'],GN=['비용 또는 최근 구간에서 근거가 확인됨','논리는 좋지만 확인할 것이 남음','숫자는 크지만 의심부터'],ST=['검토 전','검증 중','채택','기각'];
-let S={m:'',s:'',o:[],v:'cand',w:'',y:'',pm:'',q:'',f:null},db=null;const R={};let MY=[];
-const nw=x=>x.added>'2026-12-31'&&(new Date(M.date)-new Date(x.added))/864e5<7?'<span class="new">새로 추가</span>':'';
-const st=id=>ST.includes(R[id]?.st)?R[id].st:ST[0],mk=(l,x)=>`<span>${l} <b class="${x}">${x==='y'?'확인':x==='x'?'불리':'?'}</b></span>`;
-function draw(){const L=C.filter(c=>(!S.m||c.m===S.m)&&(!S.s||st(c.id)===S.s));
- $('mk').innerHTML=[['','전체'],['미국','미국'],['한국','한국']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===S.m}">${t}</button>`).join('');$('fs').value=S.s;
- $('rows').innerHTML=G.map((g,i)=>{const r=L.filter(c=>c.g===i);return r.length?`<h3>${g} <span class="m">${GN[i]}</span></h3>`+r.map(c=>`<details id="${E(c.id)}"${S.o.includes(c.id)?' open':''}><summary><span class="m mk">${E(c.m)}</span><span class="n0"><span class="n">${E(c.n)}</span>${nw(c)}<br><span class="m">${E(c.s)}</span></span><span class="num">${E(c.v)}</span><span class="ck">${mk('비용',c.c)}${mk('최근',c.r)}${mk('대형',c.b)}</span><span class="st" data-s="${st(c.id)}">${st(c.id)}</span></summary>
-<div class="d"><dl><dt>수치</dt><dd>${E(c.v)}. ${E(c.vs)}</dd><dt>근거</dt><dd>${E(c.e)}</dd><dt>이유</dt><dd>${E(c.w)}</dd><dt>위험</dt><dd>${E(c.k)}</dd><dt>검증 방법</dt><dd>${E(c.t)}</dd><dt>논문</dt><dd>${c.l.map(([t,u])=>`<a href="${E(u)}">${E(t)}</a>`).join('<br>')}</dd></dl>
-<div><label for="s-${E(c.id)}">상태</label><select id="s-${E(c.id)}" data-st="${E(c.id)}"${db?'':' disabled'}>${ST.map(x=>`<option${x===st(c.id)?' selected':''}>${x}</option>`).join('')}</select><label for="t-${E(c.id)}">메모</label><textarea id="t-${E(c.id)}" data-memo="${E(c.id)}" placeholder="백테스트 결과, 다음에 볼 것"${db?'':' disabled'}>${E(R[c.id]?.memo||'')}</textarea><button type="button" data-copy="${E(c.id)}"${db?'':' disabled'} style="margin-top:10px">내 알파로 옮기기</button></div></div></details>`).join(''):''}).join('')||(C.length?'':'<p class="m">불러오는 중입니다.</p>')||'<p class="m" style="margin-top:20px">조건에 맞는 후보가 없습니다. 시장이나 상태를 바꿔 보세요.</p>'}
-// 이 브라우저의 localStorage에만 저장한다. 서버나 저장소로는 보내지 않는다
-const LS='quant-papers:',store=()=>{try{localStorage.setItem(LS+'t','1');localStorage.removeItem(LS+'t')}catch(e){return null}
- const all=n=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),q=LS+n+'/';if(k.startsWith(q))try{o[k.slice(q.length)]=JSON.parse(localStorage.getItem(k))}catch(e){}}return o};
- return{all,doc:p=>({set:async v=>localStorage.setItem(LS+p,JSON.stringify(v)),delete:async()=>localStorage.removeItem(LS+p)}),
-  collection:n=>({onSnapshot:f=>{const go=()=>f({docs:Object.entries(all(n)).map(([id,v])=>({id,data:()=>v}))});go();addEventListener('storage',e=>{if(!e.key||e.key.startsWith(LS+n+'/'))go()})}})}};
-// 저장: 문서 하나당 후보 하나. 한 번에 하나씩 순서대로 쓴다
-const tm={},busy={},dirty={};
-async function put(id){if(!db)return;if(busy[id]){dirty[id]=1;return}busy[id]=1;try{await db.doc('track/'+id).set({st:st(id),memo:R[id]?.memo||'',at:new Date().toISOString()});$('save').textContent='저장했습니다.'}catch(e){$('save').textContent='저장하지 못했습니다. 잠시 후 다시 입력해 주세요.'}busy[id]=0;if(dirty[id]){dirty[id]=0;put(id)}}
-const patch=id=>{const d=$(id);if(!d)return;const b=d.querySelector('.st'),s=$('s-'+id),t=$('t-'+id);b.textContent=b.dataset.s=st(id);s.value=st(id);if(document.activeElement!==t&&!tm[id])t.value=R[id]?.memo||''};
-$('rows').addEventListener('change',e=>{const id=e.target.dataset.st;if(id){R[id]={...R[id],st:e.target.value};patch(id);put(id)}});
-$('rows').addEventListener('input',e=>{const id=e.target.dataset.memo;if(id){R[id]={...R[id],memo:e.target.value.slice(0,5000)};clearTimeout(tm[id]);tm[id]=setTimeout(()=>{tm[id]=0;put(id)},700)}});
-$('rows').addEventListener('toggle',e=>{const id=e.target.id;S.o=S.o.filter(x=>x!==id);if(e.target.open)S.o.push(id)},true);
-$('mk').onclick=e=>{const b=e.target.closest('[data-m]');if(b){S.m=b.dataset.m;draw();$('mk').querySelector(`[data-m="${S.m}"]`).focus()}};$('fs').onchange=e=>{S.s=e.target.value;draw()};
-$('three').onclick=e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();S.m=S.s='';if(!S.o.includes(a.dataset.go))S.o.push(a.dataset.go);draw();$(a.dataset.go).scrollIntoView();$(a.dataset.go).querySelector('summary').focus({preventScroll:true})}};
-
-// 탭
-const V=['cand','mine','papers','notes'],go=v=>{S.v=V.includes(v)?v:'cand';document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==S.v);document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+S.v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V.includes(h)){go(h);scrollTo(0,0)}});
-// 논문 목록
-const papers=()=>{const q=S.q.trim().toLowerCase(),L=PP.filter(p=>(!S.y||p.d.startsWith(S.y))&&(!S.pm||p.m===S.pm)&&(!q||(p.o+p.k+p.g+p.v).toLowerCase().includes(q)));
- $('pl').dataset.w=S.w;$('h1').hidden=S.w==='k';$('h2').hidden=S.w==='o';$('pw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));$('py').value=S.y;$('pm').value=S.pm;if($('pq').value!==S.q)$('pq').value=S.q;
- $('pc').textContent=L.length?L.length+'편':'조건에 맞는 논문이 없습니다. 연도나 검색어를 바꿔 보세요.';
- $('pl').innerHTML=L.map(p=>{const n=!p.k,a=t=>`<a href="${E(p.u)}">${E(t)}</a>`,src=`<div class="m">${E(p.v)} · ${E(p.m)}${p.oa?' · 무료 원문':''}</div>`;return`<li><div class="yr">${E(p.d.slice(0,4))}<span class="m">${+p.d.slice(5,7)}월</span></div><div class="or">${a(p.o)}${nw(p)}${src}</div><div class="ko"><span class="t">${S.w==='k'?a(n?p.o:p.k):E(n?'국문 논문이라 번역이 필요 없습니다':p.k)}</span><div>${E(p.g)}</div>${S.w==='k'?src:''}</div></li>`}).join('')};
-$('pw').onclick=e=>{const b=e.target.closest('[data-w]');if(b){S.w=b.dataset.w;papers()}};$('py').onchange=e=>{S.y=e.target.value;papers()};$('pm').onchange=e=>{S.pm=e.target.value;papers()};$('pq').oninput=e=>{S.q=e.target.value;papers()};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),U=u=>/^https:\/\//.test(u)?E(u):'#';
+const CAT={L:'LP·유동성',C:'기업·주식',Q:'퀀트·팩터',D:'ETF·파생',F:'수급·투자자',A:'AI·데이터',M:'금리·환율·거시',X:'가상자산'},K='id t d v c u p n k a w l'.split(' '),PRE=['arXiv','SSRN','NBER'];
+let P=[],B={},M={},S={c:'',q:'',sort:'d',src:'',yr:'',kr:'',ab:false,pd:false,nw:false,n:40},cur=null,stack=[],seed=0;
+// 저장: 이 브라우저의 localStorage만 쓴다
+const LS='quant-papers:',db={ok:true,get:k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(LS+k)}catch(e){}},all:n=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),q=LS+n+'/';if(k.startsWith(q)){const v=db.get(k.slice(LS.length));if(v)o[k.slice(q.length)]=v}}}catch(e){}return o}};
+const saved=()=>db.all('save'),isS=id=>!!db.get('save/'+id);
+const fresh=p=>p.w&&M.date&&(new Date(M.date)-new Date(p.w))/864e5<7;
+const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const meta=p=>[p.v,p.a,[...p.c].map(c=>CAT[c]).join(', '),p.n?`인용 ${p.n}`:'',p.k?'한국':''].filter(Boolean).map(E).join(' · ');
+const row=(p,x='')=>`<li><time>${E(p.d.slice(0,4))}<span class="m">${+p.d.slice(5,7)}월 ${+p.d.slice(8,10)}일</span></time><div><button class="lk" data-o="${E(p.id)}">${E(p.t)}</button><div class="m">${fresh(p)?'<span class="new">새 논문</span>':''}${meta(p)}</div>${x}</div><div class="act">${p.p?`<a href="${U(p.p)}">PDF</a>`:`<a href="${U(p.u)}">원문</a>`}<button data-s="${E(p.id)}" class="${isS(p.id)?'on':''}" aria-pressed="${isS(p.id)}">${isS(p.id)?'저장됨':'저장'}</button></div></li>`;
+// 오늘 훑어볼 논문: 날짜마다 바뀌고, 분야별로 하나씩
+const pick=()=>{const r=rnd([...M.date].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)+seed*7919),lim=new Date(new Date(M.date)-5e10).toISOString().slice(0,10),used=new Set;
+ $('pick').innerHTML=['L','C','Q','D','F','A'].map(c=>{const L=P.filter(p=>p.c.includes(c)&&p.c.length<4&&p.l&&p.d>lim&&!used.has(p.id)),p=L[r()*L.length|0];if(!p)return'';used.add(p.id);return`<article><span class="m">${CAT[c]}</span><h3><button class="lk" data-o="${E(p.id)}">${E(p.t)}</button></h3><p class="m">${E(p.v)} · ${E(p.d.slice(0,7))}<br>${E(p.a)}</p></article>`}).join('')};
+const filt=()=>{const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);return P.filter(p=>(!S.src||(S.src==='j'?!PRE.includes(p.v):p.v===S.src))&&(!S.yr||p.d.startsWith(S.yr))&&(!S.kr||p.k)&&(!S.ab||p.l)&&(!S.pd||p.p)&&(!S.nw||fresh(p))&&(!q.length||q.every(w=>p.s.includes(w))))};
+let order=null;
+const draw=()=>{const A=filt(),cn={};for(const p of A)for(const c of p.c)cn[c]=(cn[c]||0)+1;
+ $('cats').innerHTML=[['','전체',A.length],...Object.entries(CAT).map(([k,v])=>[k,v,cn[k]||0])].map(([k,v,n])=>`<button data-c="${k}" aria-pressed="${S.c===k}">${v}<span>${n.toLocaleString()}</span></button>`).join('');
+ let L=S.c?A.filter(p=>p.c.includes(S.c)):A;
+ if(S.sort==='n')L=[...L].sort((a,b)=>b.n-a.n||(a.d<b.d?1:-1));if(S.sort==='r'){order??=new Map(P.map(p=>[p.id,Math.random()]));L=[...L].sort((a,b)=>(order.get(a.id)??0)-(order.get(b.id)??0))}
+ $('cnt').textContent=L.length?L.length.toLocaleString()+'편':P.length?'조건에 맞는 논문이 없습니다. 검색어나 조건을 줄여 보세요.':'불러오는 중입니다.';$('list').innerHTML=L.slice(0,S.n).map(p=>row(p)).join('');$('more').hidden=L.length<=S.n};
+const drawS=()=>{const s=saved(),L=Object.entries(s).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));$('sn').textContent=L.length||'';$('slist').innerHTML=L.map(([id,v])=>row({...(v.p||{}),...(B[id]||{}),id,d:(B[id]||v.p||{}).d||'',c:(B[id]||v.p||{}).c||''},v.memo?`<p class="memo">${E(v.memo)}</p>`:'')).join('')||'<li style="display:block">아직 저장한 논문이 없습니다. 둘러보기에서 ‘저장’을 누르세요.</li>'};
+const keep=(id,memo)=>{const o=db.get('save/'+id),b=B[id]||o?.p;if(!b)return false;const{s,tk,...p}=b;return db.set('save/'+id,{p,memo:memo??o?.memo??'',at:o?.at||new Date().toISOString()})};
+const toggle=id=>{const o=db.get('save/'+id);if(o){if(o.memo&&!confirm('메모도 함께 지워집니다. 저장을 취소할까요?'))return;db.del('save/'+id)}else if(!keep(id))return alert('이 브라우저에서는 저장할 수 없습니다. 일반 창에서 열어 주세요.');draw();drawS();if(cur?.id===id)btns()};
+// 읽기 창
+const abs={},shard=m=>abs[m]??=fetch(`abs/${m}.json`).then(r=>r.ok?r.json():{}).catch(()=>{delete abs[m];return null});
+const btns=()=>{const p=cur;$('db').innerHTML=(p.p?`<a class="pri" href="${U(p.p)}">원문 PDF</a>`:'')+`<a class="${p.p?'':'pri'}" href="${U(p.u)}">논문 페이지</a><button data-s="${E(p.id)}" class="${isS(p.id)?'on':''}">${isS(p.id)?'저장됨':'저장'}</button>`;$('memo').value=db.get('save/'+p.id)?.memo||''};
+const STOP=new Set('a an the of in on for and or to with by from is are was be as at this that it its do does evidence using based new under via can how what when why study analysis approach model models effect effects impact market markets financial finance'.split(' '));let df=null;
+const toks=p=>p.tk??=[...new Set((p.t.toLowerCase().match(/[a-z]{3,}|[가-힣]{2,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.replace(/(?<=[a-z]{3})s$/,'')))];
+const rel=p=>{if(!df){df={};for(const x of P)for(const w of toks(x))df[w]=(df[w]||0)+1}const T=new Set(toks(p)),id=w=>Math.log(P.length/(df[w]||1));return P.filter(x=>x.id!==p.id).map(x=>{let s=0;for(const w of toks(x))if(T.has(w))s+=id(w);return[s/Math.sqrt(4+toks(x).length),x]}).sort((a,b)=>b[0]-a[0]).slice(0,6).filter(x=>x[0]>1).map(x=>x[1])};
+const open=async(id,push=true)=>{const p=B[id]||saved()[id]?.p;if(!p)return;if(cur&&push&&$('dlg').open)stack.push(cur.id);cur=p;$('back').hidden=!stack.length;$('dm').textContent=[p.v,p.d,[...p.c].map(c=>CAT[c]).join(', '),p.n?'인용 '+p.n:''].filter(Boolean).join(' · ');$('dh').textContent=p.t;$('da').textContent=p.a;btns();$('ms').textContent='';
+ $('rel').innerHTML=rel(p).map(x=>`<li><button class="lk" data-o="${E(x.id)}">${E(x.t)}</button><div class="m">${E(x.v)} · ${E(x.d.slice(0,7))}</div></li>`).join('')||'<li class="m">비슷한 논문을 찾지 못했습니다.</li>';
+ $('dl').textContent='';$('dx').textContent=p.l?'불러오는 중입니다.':'이 논문은 초록 공개 조건을 확인하지 못해 여기에 싣지 않았습니다. 위의 논문 페이지에서 볼 수 있습니다.';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+ if(p.l){const j=await shard(p.d.slice(0,7));if(cur!==p)return;$('dx').textContent=j?.[p.id]||'초록을 불러오지 못했습니다. 논문 페이지에서 확인해 주세요.';$('dl').textContent=j?.[p.id]?'원문 초록 그대로입니다. 출처: '+p.v+(p.l==='arXiv'?'':', 라이선스 '+p.l.toUpperCase()):''}};
+$('dlg').addEventListener('close',()=>{stack=[];cur=null});$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('back').onclick=()=>open(stack.pop(),false);
+let mt;$('memo').oninput=e=>{const id=cur.id,v=e.target.value;clearTimeout(mt);$('ms').textContent='';mt=setTimeout(()=>{const ok=!v.trim()&&!isS(id)||keep(id,v);if(cur?.id===id){$('ms').textContent=ok?'저장했습니다.':'저장하지 못했습니다.';const b=$('db').querySelector('[data-s]');b.className=isS(id)?'on':'';b.textContent=isS(id)?'저장됨':'저장'}draw();drawS()},500)};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]'),s=e.target.closest('[data-s]');if(o)open(o.dataset.o);if(s)toggle(s.dataset.s)});
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.c=b.dataset.c;S.n=40;draw();$('cats').querySelector(`[data-c="${S.c}"]`).focus()}};
+$('q').oninput=e=>{S.q=e.target.value;S.n=40;draw()};for(const k of['sort','src','yr','kr'])$(k).onchange=e=>{S[k]=e.target.value;S.n=40;if(k==='sort')order=null;draw()};for(const k of['ab','pd','nw'])$(k).onchange=e=>{S[k]=e.target.checked;S.n=40;draw()};
+$('more').onclick=()=>{S.n+=40;draw()};$('again').onclick=()=>{seed=1+Math.random()*1e6|0;pick()};
+const V=['browse','saved','mine'],go=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'browse';document.querySelectorAll('[data-v]').forEach(x=>x.hidden=x.dataset.v!==v);document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};addEventListener('hashchange',go);go();
 // 내 알파
-const F={n:'a-n',m:'a-m',r:'a-r',e:'a-e',s:'a-s',d:'a-d',k:'a-k'},say=t=>$('msg').textContent=t;
-const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const link=t=>E(t).replace(/https:\/\/[^\s<>&]+/g,u=>`<a href="${u}">${u}</a>`);
-const form=f=>{S.f=f;$('form').hidden=!f;$('add').hidden=!!f;if(!f)return;$('ft').textContent=f.id?'알파 수정':'새 알파 추가';for(const k in F)$(F[k]).value=f[k]??''};
-const blank=()=>({n:'',m:'미국',r:'',e:'',s:'시험 중',d:today(),k:''});
-const mine=()=>{$('add').disabled=!db;$('mlist').innerHTML=MY.length?MY.map(x=>`<article><h3>${E(x.n)}</h3><span class="st" data-s="${E(x.s)}">${E(x.s)}</span><p class="m full">${E(x.m)}${x.d?' · '+E(x.d)+' 시작':''}</p><p class="full">${E(x.r)}</p>${x.e?`<p class="full"><b>근거</b> ${link(x.e)}</p>`:''}${x.k?`<p class="full"><b>기록</b> ${link(x.k)}</p>`:''}<div class="btns"><button data-ed="${E(x.id)}">수정</button><button data-rm="${E(x.id)}">삭제</button></div></article>`).join(''):`<p>${db?'아직 추가한 알파가 없습니다. ‘알파 추가’를 누르거나, 알파 후보에서 ‘내 알파로 옮기기’를 누르세요.':'저장된 알파를 불러오는 중입니다.'}</p>`};
-$('add').onclick=()=>{form(blank());$('a-n').focus()};$('cancel').onclick=()=>{form(null);$('add').focus()};
-$('form').addEventListener('input',()=>{for(const k in F)S.f[k]=$(F[k]).value});
-$('form').onsubmit=async e=>{e.preventDefault();const f={...S.f};for(const k in F)f[k]=$(F[k]).value.trim();if(!f.n||!f.r)return say('이름과 매매 규칙을 입력해 주세요.');const id=f.id||'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=MY.find(x=>x.id===id);delete f.id;const b=e.submitter;if(b)b.disabled=true;
- try{await db.doc('mine/'+id).set({...f,c:old?.c||new Date().toISOString(),at:new Date().toISOString()});MY=[{...f,id,c:old?.c||new Date().toISOString()},...MY.filter(x=>x.id!==id)].sort((a,b)=>String(b.c).localeCompare(String(a.c)));form(null);mine();say('저장했습니다.')}catch(x){say('저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해 주세요.')}if(b)b.disabled=false};
-$('mlist').onclick=async e=>{const d=e.target.dataset;if(d.ed){const x=MY.find(x=>x.id===d.ed);if(x){form({...blank(),...x});$('form').scrollIntoView();$('a-n').focus({preventScroll:true})}}
- if(d.rm){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제할까요?';setTimeout(()=>{delete b.dataset.sure;b.textContent='삭제'},4000);return}try{await db.doc('mine/'+d.rm).delete();MY=MY.filter(x=>x.id!==d.rm);if(S.f?.id===d.rm)form(null);mine();say('삭제했습니다.')}catch(x){say('삭제하지 못했습니다. 다시 시도해 주세요.')}}};
-$('bk').onclick=()=>{if(!db)return;const u=URL.createObjectURL(new Blob([JSON.stringify({app:'quant-papers',track:db.all('track'),mine:db.all('mine')},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='quant-alpha-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('백업 파일을 저장했습니다.')};
-$('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!db)return;try{const j=JSON.parse(await f.text());if(j.app!=='quant-papers')throw 0;let n=0;for(const k of['track','mine'])for(const[id,v]of Object.entries(j[k]||{}))if(/^[\w-]{1,60}$/.test(id)&&v&&typeof v==='object'){await db.doc(k+'/'+id).set(v);if(k==='track')R[id]=v;n++}
- MY=Object.entries(db.all('mine')).map(([id,v])=>({...v,id})).sort((a,b)=>String(b.c).localeCompare(String(a.c)));draw();mine();say(n+'개를 불러왔습니다.')}catch(x){say('이 페이지에서 만든 백업 파일이 아닙니다.')}};
-$('rows').addEventListener('click',e=>{const c=C.find(c=>c.id===e.target.dataset?.copy);if(!c)return;location.hash='mine';go('mine');form({...blank(),n:c.n,m:c.m,r:c.s+'\n\n검증 방법: '+c.t,e:c.v+'. '+c.vs+'\n'+c.l.map(x=>x[1]).join('\n'),k:R[c.id]?.memo||''});scrollTo(0,0);say('내용을 고친 뒤 저장을 눌러야 추가됩니다.')});
-const start=d=>{if(d?.o)S={...S,...d};const h=location.hash.slice(1);go(d?.v||(V.includes(h)?h:'cand'));draw();papers();mine();form(S.f)};
-const fixed=()=>{$('ttl').textContent=M.title;$('lead').textContent=M.lead;$('week').textContent=M.week?(M.week_date||M.date).replace(/\d+-0?(\d+)-0?(\d+)/,'$1월 $2일')+': '+M.week:'';$('asof').textContent=M.date.replace(/(\d+)-0?(\d+)-0?(\d+)/,'$1년 $2월 $3일')+' 기준입니다.';
- $('three').innerHTML=C.filter(c=>!c.g).slice(0,3).map(c=>`<a href="#cand" data-go="${E(c.id)}"><span class="m">${E(c.m)}</span><h3>${E(c.n)}</h3><strong>${E(c.v)}</strong><span class="m">${E(c.vs)}</span><p>${E(c.s)}</p></a>`).join('');
- for(const k of['drop','test'])$('n-'+k).innerHTML=N.filter(x=>x.k===k).map(x=>`<li><b>${E(x.t)}</b><span>${E(x.d)} <a href="${E(x.u)}">${E(x.l)}</a></span></li>`).join('');
- $('ns').textContent=`최근 주식 수익률 예측 논문 ${M.alpha_n}편 중 초록에 거래비용이나 bp 단위 수치를 적은 것은 ${M.alpha_cost}편(${Math.round(M.alpha_cost/M.alpha_n*100)}%)입니다.`;
- const T=M.trend,mx=Math.max(...T.topics.flatMap(x=>[x[1],x[2]]))*1.05;$('ts').textContent=`제목·초록에 주제가 나온 논문의 비중입니다. 회색은 ${T.base}(${T.base_n.toLocaleString()}편), 초록은 ${T.now}(${T.now_n.toLocaleString()}편)입니다.`;
- $('bars').innerHTML=T.topics.slice(0,5).map(([t,a,b])=>`<div><b>${E(t)}</b><u><i style="width:${a/mx*100}%"></i><i style="width:${b/mx*100}%"></i></u><span>${(+a).toFixed(1)}% → <b>${(+b).toFixed(1)}%</b></span></div>`).join('')};
-const J=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
-{const h=location.hash.slice(1);go(V.includes(h)?h:'cand')}
-Promise.all(['cands.json','papers.json','notes.json','meta.json'].map(J)).then(([c,p,n,m])=>{C=c;PP=p.sort((a,b)=>b.d.localeCompare(a.d));N=n;M=m;fixed();start();window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?.(d=>d&&start(d))}).catch(()=>{$('lead').textContent='자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.';$('rows').textContent=''});
-(async()=>{const d=store();if(!d){$('save').textContent='지금은 상태와 메모를 저장할 수 없습니다. 내용은 그대로 볼 수 있습니다.';$('mlist').textContent='이 브라우저에서는 저장할 수 없습니다. 시크릿 모드라면 일반 창에서 열어 주세요.';return}
- const t=setTimeout(()=>{$('save').textContent='저장된 기록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'},10000);
- d.collection('track').onSnapshot(q=>{clearTimeout(t);const first=!db;if(first&&q.metadata?.fromCache&&!q.docs.length)return;q.docs.forEach(x=>{if(!tm[x.id]&&!busy[x.id])R[x.id]={...x.data()}});if(first){db=d;$('save').textContent='';draw();mine()}else C.forEach(c=>patch(c.id))},()=>{clearTimeout(t);$('save').textContent='상태와 메모는 소유자만 볼 수 있습니다.'});
- d.collection('mine').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;MY=q.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>String(b.c).localeCompare(String(a.c)));mine()},()=>{$('mlist').textContent='내 알파는 소유자만 볼 수 있습니다.'})})();
+const F={n:'a-n',m:'a-m',r:'a-r',e:'a-e',s:'a-s',d:'a-d',k:'a-k'},say=t=>$('msg').textContent=t,today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},link=t=>E(t).replace(/https:\/\/[^\s<>&]+/g,u=>`<a href="${u}">${u}</a>`);let ed=null;
+const mine=()=>{const L=Object.entries(db.all('mine')).map(([id,v])=>({...v,id})).sort((a,b)=>String(b.c).localeCompare(String(a.c)));$('mlist').innerHTML=L.map(x=>`<article><h3>${E(x.n)}</h3><div class="m">${E(x.m)} · ${E(x.s)}${x.d?' · '+E(x.d)+' 시작':''}</div><p>${E(x.r)}</p>${x.e?`<p><b>근거</b> ${link(x.e)}</p>`:''}${x.k?`<p><b>기록</b> ${link(x.k)}</p>`:''}<div class="btns"><button data-ed="${E(x.id)}">수정</button><button data-rm="${E(x.id)}">삭제</button></div></article>`).join('')||'<p>아직 추가한 알파가 없습니다.</p>'};
+const form=f=>{ed=f;$('form').hidden=!f;$('add').hidden=!!f;if(!f)return;$('ft').textContent=f.id?'알파 수정':'새 알파 추가';for(const k in F)$(F[k]).value=f[k]??''};
+$('add').onclick=()=>{form({m:'미국',s:'시험 중',d:today()});$('a-n').focus()};$('cancel').onclick=()=>form(null);
+$('form').onsubmit=e=>{e.preventDefault();const f={};for(const k in F)f[k]=$(F[k]).value.trim();if(!f.n||!f.r)return say('이름과 매매 규칙을 입력해 주세요.');const id=ed.id||'a'+Date.now().toString(36);if(!db.set('mine/'+id,{...f,c:ed.c||new Date().toISOString()}))return say('이 브라우저에서는 저장할 수 없습니다. 일반 창에서 열어 주세요.');form(null);mine();say('저장했습니다.')};
+$('mlist').onclick=e=>{const d=e.target.dataset;if(d.ed){form({...db.get('mine/'+d.ed),id:d.ed});$('form').scrollIntoView()}if(d.rm&&confirm('이 알파를 삭제할까요?')){db.del('mine/'+d.rm);if(ed?.id===d.rm)form(null);mine();say('삭제했습니다.')}};
+$('bk').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'quant-papers',save:saved(),mine:db.all('mine'),track:db.all('track')},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='quant-papers-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('백업 파일을 저장했습니다.')};
+$('rs').onclick=()=>$('rf').click();$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='quant-papers')throw 0;let n=0;for(const k of['save','mine','track'])for(const[id,v]of Object.entries(j[k]||{}))if(/^[\w.\-\/]{1,60}$/.test(id)&&v&&typeof v==='object'&&(k!=='save'||typeof v.p?.t==='string'&&typeof v.p?.d==='string'&&typeof v.p?.c==='string'))n+=db.set(k+'/'+id,v);mine();draw();drawS();say(n+'개를 불러왔습니다.')}catch(x){say('이 페이지에서 만든 백업 파일이 아닙니다.')}};
+mine();drawS();
+// 자료: 최근 연도부터 불러와 바로 보여주고 나머지를 잇는다
+const J=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()}),put=L=>{for(const r of L){const p={};K.forEach((k,i)=>p[k]=r[i]);p.s=(p.t+' '+p.a+' '+p.v).toLowerCase();P.push(p);B[p.id]=p}df=null;order=null};
+(async()=>{try{M=await J('meta.json');const Y=Object.keys(M.years).sort().reverse(),bad=Object.entries(M.status).filter(x=>!x[1].startsWith('정상')).map(x=>x[0]);$('yr').insertAdjacentHTML('beforeend',Y.map(y=>`<option>${E(y)}</option>`).join(''));$('asof').textContent=`${M.date} 기준 ${M.total.toLocaleString()}편, 오늘 새 논문 ${M.new.toLocaleString()}편. 매일 새벽에 갱신합니다.`+(bad.length?` 이번에는 ${bad.join(', ')} 수집이 끝까지 되지 않아 일부는 이전 자료입니다.`:'');
+ let first=true;for(const y of Y){put(await J(`idx-${y}.json`));if(first&&P.length>300){pick();first=false}draw();drawS()}if(first)pick()}catch(e){$('pick').innerHTML='<p>논문 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>'}})();
 }</script></body></html>

@@ -105,7 +105,8 @@ def openalex(today):
     head = {"Authorization": "Bearer " + os.environ["OPENALEX_API_KEY"]}
     for kind, f in QUERIES:
         since = today - dt.timedelta(days=SSRN_DAYS) if kind == "ssrn" else dt.date(START, 1, 1)
-        flt = f"type:article|preprint|report|review,publication_date_precision:day|month,from_publication_date:{since},to_publication_date:{today}," + f
+        precision = "" if kind == "ssrn" else "publication_date_precision:day|month,"
+        flt = f"type:article|preprint|report|review,{precision}from_publication_date:{since},to_publication_date:{today}," + f
         cur = "*"
         while cur:
             j = get("openalex", OPENALEX, {"filter": flt, "per_page": 100, "cursor": cur,
@@ -116,7 +117,7 @@ def openalex(today):
                     continue
                 ab = clean(" ".join(x for _, x in sorted((p, x) for x, ps in (w.get("abstract_inverted_index") or {}).items() for p in ps)))
                 c = cats(t, ab)
-                if not c:
+                if not c or (kind == "ssrn" and w["publication_date"].endswith("-01-01")):
                     continue
                 pl, oa = w.get("primary_location") or {}, w.get("best_oa_location") or {}
                 lic = oa.get("license") or pl.get("license") or ""
@@ -174,8 +175,9 @@ def main(today=None):
     rows, new, weekly = {}, 0, today.weekday() == 6
     for k, p in got.items():
         o = old.get(k)
-        p["w"] = o["w"] if o else (str(today) if old else "")
-        new += bool(old) and not o
+        late = p["d"] < str(today - dt.timedelta(days=90))    # 오래된 논문이 뒤늦게 잡힌 것은 새 논문으로 치지 않는다
+        p["w"] = o["w"] if o else (str(today) if old and not late else "")
+        new += bool(p["w"]) and not o
         if o and not weekly:
             p["n"] = o["n"]                             # 인용수는 일요일에만 갱신해 매일의 변경량을 줄인다
         if o and not p["ab"] and o["l"]:
