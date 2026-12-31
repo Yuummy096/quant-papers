@@ -1,0 +1,10 @@
+name: probe
+on: {push: {branches: [probe]}}
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install -q requests && python tmp/probe.py
+        env: {OPENALEX_API_KEY: "${{ secrets.OPENALEX_API_KEY }}"}
