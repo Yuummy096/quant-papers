@@ -1,10 +1,12 @@
 name: probe
-on: {push: {branches: [probe]}}
-permissions: {contents: read}
+on: {push: {branches: [probe], paths: [collect.py]}}
+permissions: {contents: write}
 jobs:
   p:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - run: pip install -q requests && python tmp/probe.py
-        env: {OPENALEX_API_KEY: "${{ secrets.OPENALEX_API_KEY }}"}
+      - run: pip install -q requests && python collect.py
+        env: {OPENALEX_API_KEY: "${{ secrets.OPENALEX_API_KEY }}", TZ: Asia/Seoul}
+      - run: git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add docs && git commit -qm "Probe data" && git push -q
