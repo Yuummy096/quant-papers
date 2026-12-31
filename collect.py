@@ -22,7 +22,7 @@ KR = "1229-0351|2713-6531|1229-988X|2713-6647|2005-8187"
 QUERIES = [("", "primary_location.source.issn:" + J1), ("", "primary_location.source.issn:" + J2), ("", FIN + "primary_location.source.issn:0025-1909"),
            ("kr", "primary_location.source.issn:" + KR), ("kr", FIN + "institutions.country_code:KR"),
            ("", FIN + "primary_location.source.id:S2809516038"), ("ssrn", FIN + "primary_location.source.issn:1556-5068")]
-SSRN_DAYS = 240                                # SSRN은 양이 많아 최근 것만, 제목이 분야에 맞는 것만
+SSRN_DAYS = 240                                # SSRN은 양이 많아 최근 것만. 연도만 등록된 것(1월 1일)은 제목이 L·Q·D·F에 맞을 때만
 
 rx = lambda s: re.compile(s, re.I)
 CATS = {
@@ -104,7 +104,7 @@ def arxiv(today):
 def openalex(today):
     head = {"Authorization": "Bearer " + os.environ["OPENALEX_API_KEY"]}
     for kind, f in QUERIES:
-        since = today - dt.timedelta(days=SSRN_DAYS) if kind == "ssrn" else dt.date(START, 1, 1)
+        since = dt.date((today - dt.timedelta(days=SSRN_DAYS)).year, 1, 1) if kind == "ssrn" else dt.date(START, 1, 1)
         precision = "" if kind == "ssrn" else "publication_date_precision:day|month,"
         flt = f"type:article|preprint|report|review,{precision}from_publication_date:{since},to_publication_date:{today}," + f
         cur = "*"
@@ -117,7 +117,7 @@ def openalex(today):
                     continue
                 ab = clean(" ".join(x for _, x in sorted((p, x) for x, ps in (w.get("abstract_inverted_index") or {}).items() for p in ps)))
                 c = cats(t, ab)
-                if not c or (kind == "ssrn" and w["publication_date"].endswith("-01-01")):
+                if not c or (kind == "ssrn" and w["publication_date"].endswith("-01-01") and not set("LQDF") & set(cats(t, ""))):
                     continue
                 pl, oa = w.get("primary_location") or {}, w.get("best_oa_location") or {}
                 lic = oa.get("license") or pl.get("license") or ""
