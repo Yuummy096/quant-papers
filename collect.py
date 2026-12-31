@@ -1,4 +1,4 @@
-"""한국·미국 주식 논문을 모아 새 논문과 주제 추세를 data/ 에 저장한다. 매주 GitHub Actions가 실행."""
+"""한국·미국 주식 논문을 모아 새 논문과 주제 추세를 data/ 에 저장한다. 매일 GitHub Actions가 실행."""
 import calendar, datetime as dt, hashlib, html, json, os, pathlib, re, sys, time
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -151,13 +151,18 @@ def main(today=None):
     f = DATA / "seen.txt"
     seen = set(f.read_text().split()) if f.exists() else set()
     since = str(today - dt.timedelta(days=120 if seen else 14))
+    # 최근 14일 동안 찾은 것은 남겨 둔다. 읽는 쪽이 하루 쉬어도 빠지지 않는다
+    old = DATA / "latest.json"
+    prev = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {"date": "", "papers": []}
+    keep = [{**p, "found": p.get("found", prev["date"])} for p in prev["papers"]]
+    keep = [p for p in keep if p["found"] >= str(today - dt.timedelta(days=14))]
     new = []
     for k, p in eq.items():
         text = p["title"] + " " + p["abstract"]
         if k in seen or p["date"] < since or not ALPHA.search(text):
             continue
         out = {a: p[a] for a in ("id", "title", "date", "venue", "url", "oa", "kr", "topics")}
-        out.update(cost=bool(COST.search(text)), oos=bool(OOS.search(text)))
+        out.update(found=str(today), cost=bool(COST.search(text)), oos=bool(OOS.search(text)))
         # 저널 초록은 OpenAlex가 배포하는 색인 형태 그대로 둔다
         out.update({"abstract_index": p["ix"]} if "ix" in p else {"abstract": p["abstract"]})
         new.append(out)
@@ -176,8 +181,8 @@ def main(today=None):
                      alpha_cost=sum(bool(COST.search(p["title"] + " " + p["abstract"])) for p in al), topics=rows)
         (DATA / "trend.json").write_text(json.dumps(trend, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    body = dict(date=str(today), status=status, count=len(new), papers=new)
-    (DATA / "latest.json").write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+    body = dict(date=str(today), status=status, count=len(new), papers=new + keep)
+    old.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
     f.write_text("\n".join(sorted(seen | set(eq))) + "\n")
     print(f"주식 논문 {len(eq):,}편, 새 논문 {len(new)}편")
 
